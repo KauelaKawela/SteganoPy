@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SteganoPy v2 - Professional audio steganography with 4 techniques, 6 ciphers, multi-format support, and steganalysis detection.">
+    <title>SteganoPy v2 — Audio Steganography Toolkit</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔊</text></svg>">
+</head>
+<body>
+
+    <div class="bg-animation"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Processing...</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🔊</div>
+                <span class="logo-text">SteganoPy</span>
+            </div>
+            <p class="header-subtitle">Ses Dosyalarında Veri Gizleme — Audio Steganography Toolkit v2</p>
+            <div class="header-divider"></div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav" role="tablist">
+            <button class="tab-btn active" data-tab="encode" role="tab">
+                <span class="tab-icon">🔒</span>
+                <span class="tab-label">Encode</span>
+            </button>
+            <button class="tab-btn" data-tab="decode" role="tab">
+                <span class="tab-icon">🔓</span>
+                <span class="tab-label">Decode</span>
+            </button>
+            <button class="tab-btn" data-tab="detect" role="tab">
+                <span class="tab-icon">🔍</span>
+                <span class="tab-label">Detect</span>
+            </button>
+            <button class="tab-btn" data-tab="analyze" role="tab">
+                <span class="tab-icon">📊</span>
+                <span class="tab-label">Analyze</span>
+            </button>
+            <button class="tab-btn" data-tab="tools" role="tab">
+                <span class="tab-icon">🛠️</span>
+                <span class="tab-label">Tools</span>
+            </button>
+        </nav>
+
+        <!-- ═══════════ ENCODE TAB ═══════════ -->
+        <div class="tab-content active" id="tab-encode">
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🎵</span> Carrier Audio File</h2>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin: -0.8rem 0 1rem;">
+                    Supports: WAV, MP3, FLAC, OGG, M4A, AAC, AIFF, WMA (auto-converted to WAV)
+                </p>
+                <div class="upload-zone" data-target="encodeAudioFile" data-waveform="encode-waveform">
+                    <span class="upload-icon">📂</span>
+                    <div class="upload-text">
+                        <strong>Click or drag</strong> an audio file here<br>
+                        <small style="color: var(--text-muted)">Any supported format — auto-converts to WAV</small>
+                    </div>
+                    <input type="file" accept=".wav,.wave,.mp3,.flac,.ogg,.oga,.m4a,.aac,.wma,.aiff,.aif" id="encode-audio-input">
+                </div>
+                <div class="waveform-container">
+                    <span class="waveform-label">Waveform</span>
+                    <canvas class="waveform-canvas" id="encode-waveform"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🕵️</span> Secret Data</h2>
+                <div class="form-group">
+                    <label class="form-label" for="encode-message">Text Message</label>
+                    <textarea class="form-textarea" id="encode-message" placeholder="Enter your secret message here..."></textarea>
+                </div>
+                <div style="text-align: center; color: var(--text-muted); margin: 0.75rem 0; font-size: 0.85rem;">— OR —</div>
+                <div class="upload-zone" data-target="encodeSecretFile" style="padding: 1.5rem;">
+                    <span class="upload-icon" style="font-size: 1.8rem;">📎</span>
+                    <div class="upload-text">
+                        <strong>Click or drag</strong> file(s) to hide<br>
+                        <small style="color: var(--text-muted)">Any file type • Multiple files supported (bundled as ZIP)</small>
+                    </div>
+                    <input type="file" id="encode-file-input" multiple>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">⚙️</span> Technique & Options</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="encode-technique">Technique</label>
+                        <select class="form-select" id="encode-technique">
+                            <option value="lsb">LSB (Least Significant Bit)</option>
+                            <option value="phase">Phase Coding</option>
+                            <option value="echo">Echo Hiding</option>
+                            <option value="spread">Spread Spectrum (DSSS)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="bits-group">
+                        <label class="form-label" for="encode-bits">LSB Depth</label>
+                        <select class="form-select" id="encode-bits">
+                            <option value="1">1 bit — Best Quality</option>
+                            <option value="2">2 bits — Balanced</option>
+                            <option value="3">3 bits — More Capacity</option>
+                            <option value="4">4 bits — Maximum Capacity</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" id="spread-options" style="display:none;">
+                    <div class="form-group">
+                        <label class="form-label" for="encode-chip-rate">Chip Rate</label>
+                        <select class="form-select" id="encode-chip-rate">
+                            <option value="32">32 — More Capacity</option>
+                            <option value="64" selected>64 — Balanced</option>
+                            <option value="128">128 — More Robust</option>
+                            <option value="256">256 — Maximum Robustness</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="encode-seed">PN Seed (key)</label>
+                        <input class="form-input" type="number" id="encode-seed" value="42" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🔐</span> Encryption</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="encode-password">Password (optional)</label>
+                        <input class="form-input" type="password" id="encode-password" placeholder="Leave empty for no encryption">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="encode-cipher">Cipher Algorithm</label>
+                        <select class="form-select" id="encode-cipher">
+                            <option value="aes-gcm">🛡️ AES-256-GCM (Recommended)</option>
+                            <option value="aes-cbc">🔒 AES-256-CBC (Classic)</option>
+                            <option value="chacha20">⚡ ChaCha20-Poly1305 (Modern)</option>
+                            <option value="3des">🏛️ Triple DES (Legacy)</option>
+                            <option value="blowfish">🐡 Blowfish-CBC (Fast)</option>
+                            <option value="xor">⚠️ XOR (Basic, NOT secure)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="toggle-group">
+                    <label class="toggle">
+                        <input type="checkbox" id="encode-compress" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Compress data before encoding</span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="encodeData()" id="encode-btn">
+                🔒 Encode Data into Audio
+            </button>
+
+            <div class="glass-card result-panel" id="encode-result" style="margin-top: 1.5rem;">
+                <div class="result-header">
+                    <div class="status-icon success">✓</div>
+                    <div class="result-title">Encoding Successful</div>
+                </div>
+                <table class="result-table"><tbody id="encode-result-body"></tbody></table>
+                <div class="capacity-meter">
+                    <div class="capacity-bar">
+                        <div class="capacity-fill" id="encode-capacity-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="capacity-labels"><span>Capacity Used</span><span id="encode-capacity-label">0%</span></div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" id="encode-download-btn" style="display: none;">⬇ Download Encoded Audio</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ DECODE TAB ═══════════ -->
+        <div class="tab-content" id="tab-decode">
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🔍</span> Audio with Hidden Data</h2>
+                <div class="upload-zone" data-target="decodeAudioFile" data-waveform="decode-waveform">
+                    <span class="upload-icon">📂</span>
+                    <div class="upload-text">
+                        <strong>Click or drag</strong> audio file with hidden data<br>
+                        <small style="color: var(--text-muted)">Technique & cipher auto-detected</small>
+                    </div>
+                    <input type="file" accept=".wav,.wave,.mp3,.flac,.ogg,.m4a" id="decode-audio-input">
+                </div>
+                <div class="waveform-container">
+                    <span class="waveform-label">Waveform</span>
+                    <canvas class="waveform-canvas" id="decode-waveform"></canvas>
+                </div>
+            </div>
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🔐</span> Decryption</h2>
+                <div class="form-group">
+                    <label class="form-label" for="decode-password">Password (if encrypted)</label>
+                    <input class="form-input" type="password" id="decode-password" placeholder="Leave empty if not encrypted">
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="decodeData()">🔓 Decode Hidden Data</button>
+            <div class="glass-card result-panel" id="decode-result" style="margin-top: 1.5rem;">
+                <div class="result-header">
+                    <div class="status-icon success">✓</div>
+                    <div class="result-title">Decoding Successful</div>
+                </div>
+                <table class="result-table"><tbody id="decode-result-body"></tbody></table>
+                <div class="message-display" id="decoded-message"></div>
+            </div>
+        </div>
+
+        <!-- ═══════════ DETECT TAB ═══════════ -->
+        <div class="tab-content" id="tab-detect">
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🔬</span> Steganalysis — Hidden Data Detection</h2>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+                    Uses chi-square analysis and LSB statistical tests to detect if an audio file
+                    contains hidden steganographic data. Works best for detecting LSB encoding.
+                </p>
+                <div class="upload-zone" data-target="detectAudioFile" data-waveform="detect-waveform">
+                    <span class="upload-icon">🔬</span>
+                    <div class="upload-text">
+                        <strong>Click or drag</strong> a suspicious audio file<br>
+                        <small style="color: var(--text-muted)">Chi-square + Runs test analysis</small>
+                    </div>
+                    <input type="file" accept=".wav,.wave,.mp3,.flac,.ogg,.m4a" id="detect-audio-input">
+                </div>
+                <div class="waveform-container">
+                    <span class="waveform-label">Waveform</span>
+                    <canvas class="waveform-canvas" id="detect-waveform"></canvas>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="detectSteganography()">🔬 Run Steganalysis</button>
+            <div class="glass-card result-panel" id="detect-result" style="margin-top: 1.5rem;">
+                <div class="result-header">
+                    <div class="status-icon" id="detect-status-icon">🔬</div>
+                    <div class="result-title" id="detect-verdict">Analysis Complete</div>
+                </div>
+                <table class="result-table"><tbody id="detect-result-body"></tbody></table>
+            </div>
+        </div>
+
+        <!-- ═══════════ ANALYZE TAB ═══════════ -->
+        <div class="tab-content" id="tab-analyze">
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">📊</span> Analyze Audio File</h2>
+                <div class="upload-zone" data-target="analyzeAudioFile" data-waveform="analyze-waveform">
+                    <span class="upload-icon">📂</span>
+                    <div class="upload-text">
+                        <strong>Click or drag</strong> an audio file to analyze<br>
+                        <small style="color: var(--text-muted)">See capacity for each technique</small>
+                    </div>
+                    <input type="file" accept=".wav,.wave,.mp3,.flac,.ogg,.m4a,.aac,.wma,.aiff,.aif" id="analyze-audio-input">
+                </div>
+                <div class="waveform-container">
+                    <span class="waveform-label">Waveform</span>
+                    <canvas class="waveform-canvas" id="analyze-waveform"></canvas>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="analyzeAudio()">📊 Analyze Capacity</button>
+            <div class="glass-card result-panel" id="analyze-result" style="margin-top: 1.5rem;">
+                <div class="result-header">
+                    <div class="status-icon success">✓</div>
+                    <div class="result-title">Analysis Complete</div>
+                </div>
+                <div class="info-grid" id="analyze-info-grid"></div>
+                <h3 style="font-size: 0.95rem; margin: 1.5rem 0 0.5rem; color: var(--text-secondary);">📦 Available Capacity</h3>
+                <table class="capacity-table">
+                    <thead><tr><th>Technique</th><th>Capacity</th><th>Audio Quality</th><th>Robustness</th></tr></thead>
+                    <tbody id="analyze-capacity-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ═══════════ TOOLS TAB ═══════════ -->
+        <div class="tab-content" id="tab-tools">
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🎹</span> Generate Test Audio</h2>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+                    Create a WAV file for testing without needing external audio.
+                </p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="test-duration">Duration (s)</label>
+                        <input class="form-input" type="number" id="test-duration" value="10" min="1" max="300">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="test-frequency">Frequency (Hz)</label>
+                        <input class="form-input" type="number" id="test-frequency" value="440" min="20" max="20000">
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-block" onclick="generateTestAudio()">🎹 Generate & Download</button>
+            </div>
+
+            <!-- Cipher Info -->
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🔐</span> Encryption Algorithms</h2>
+                <table class="capacity-table">
+                    <thead><tr><th>Cipher</th><th>Key</th><th>Type</th><th>Security</th></tr></thead>
+                    <tbody>
+                        <tr><td>AES-256-GCM</td><td>256-bit</td><td>Authenticated</td><td><span class="badge badge-high">Excellent</span></td></tr>
+                        <tr><td>AES-256-CBC</td><td>256-bit</td><td>Block Cipher</td><td><span class="badge badge-high">Excellent</span></td></tr>
+                        <tr><td>ChaCha20-Poly1305</td><td>256-bit</td><td>Stream + MAC</td><td><span class="badge badge-high">Excellent</span></td></tr>
+                        <tr><td>Triple DES</td><td>192-bit</td><td>Block Cipher</td><td><span class="badge badge-medium">Good</span></td></tr>
+                        <tr><td>Blowfish-CBC</td><td>256-bit</td><td>Block Cipher</td><td><span class="badge badge-medium">Good</span></td></tr>
+                        <tr><td>XOR</td><td>256-bit</td><td>XOR Stream</td><td><span class="badge badge-low">Weak</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Technique Info -->
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">📚</span> Technique Reference</h2>
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">LSB (Least Significant Bit)</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.7;">
+                        Replaces least significant bits of audio samples. Highest capacity. ~661 KB/min (1-bit, 44.1kHz stereo).
+                    </p>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 0.95rem; color: var(--accent-purple); margin-bottom: 0.5rem;">Phase Coding</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.7;">
+                        Modifies DFT phase components. More robust against compression, medium capacity.
+                    </p>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 0.95rem; color: var(--accent-pink); margin-bottom: 0.5rem;">Echo Hiding</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.7;">
+                        Adds controlled echoes. Most acoustically transparent, low capacity. Cepstrum extraction.
+                    </p>
+                </div>
+                <div>
+                    <h3 style="font-size: 0.95rem; color: var(--accent-green); margin-bottom: 0.5rem;">Spread Spectrum (DSSS)</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.7;">
+                        Spreads data using pseudo-random noise. Most robust against attacks — signal below noise floor. Requires same seed for extraction.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Supported Formats -->
+            <div class="glass-card">
+                <h2 class="card-title"><span class="icon">🎵</span> Supported Audio Formats</h2>
+                <div class="info-grid">
+                    <div class="info-card"><div class="value">WAV</div><div class="label">Native</div></div>
+                    <div class="info-card"><div class="value">MP3</div><div class="label">via FFmpeg</div></div>
+                    <div class="info-card"><div class="value">FLAC</div><div class="label">Lossless</div></div>
+                    <div class="info-card"><div class="value">OGG</div><div class="label">Vorbis</div></div>
+                    <div class="info-card"><div class="value">M4A</div><div class="label">AAC Audio</div></div>
+                    <div class="info-card"><div class="value">AIFF</div><div class="label">Apple</div></div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>SteganoPy v2.0 — Audio Steganography Toolkit</p>
+            <p style="margin-top: 0.3rem;">4 Techniques • 6 Ciphers • Multi-Format • Steganalysis</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
